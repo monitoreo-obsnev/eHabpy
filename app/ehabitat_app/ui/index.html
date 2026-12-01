@@ -55,6 +55,10 @@
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 7.5 15.6 11M8.5 16.5l7.1-3.5" opacity=".6"/><path d="M3 21h18" opacity=".4"/></svg>
 			<span>HFT comparator</span><span class="dot hidden" id="dot-hftcomp"></span>
 		</button>
+		<button data-page="feedback">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3M12 13.5v.01"/></svg>
+			<span>Feedback</span>
+		</button>
 	</nav>
 	<div class="side-foot">
 		<div class="tools" id="tools"><span class="k">Environment</span><span class="v">checking…</span></div>
@@ -793,6 +797,54 @@
 		<div class="gallery" id="c-plots"></div>
 		<div id="c-tables" class="stack"></div>
 		<details class="more"><summary>Notes of the comparison (comparison_metadata.txt)</summary><pre id="c-meta"></pre></details>
+	</div>
+</section>
+<section class="page" id="page-feedback">
+	<div class="page-head">
+		<div>
+			<h1>Feedback</h1>
+			<p>Suggest a change or report an error to the team of eHabitat+, and send the logs of the app when something
+			fails, so that we can find what went wrong.</p>
+		</div>
+	</div>
+	<div class="card">
+		<div class="card-head"><h2>Suggest a change or report an error</h2><span class="sub" id="f-version"></span></div>
+		<div class="row">
+			<label class="check"><input type="radio" name="f-kind" value="error" checked> Report an error</label>
+			<label class="check"><input type="radio" name="f-kind" value="suggestion"> Suggest a change</label>
+		</div>
+		<div class="btns">
+			<button class="btn primary" id="f-form">Anonymous form</button>
+			<span class="small muted">No account, no name and no e-mail; screenshots as a link.</span>
+		</div>
+		<div class="btns">
+			<button class="btn" id="f-issue">Issue on GitHub</button>
+			<span class="small muted">Public, with a GitHub account; you can paste screenshots and follow the answer.</span>
+		</div>
+		<div class="help small">Both open in the web browser with eHabitat+ and its version filled in. To report an error,
+			say what you did and the message you saw and, if you can, send the logs below.</div>
+	</div>
+	<div class="card">
+		<div class="card-head"><h2>Send the logs</h2><span class="sub" id="f-folder"></span>
+			<div class="btns right"><button class="btn small ghost" id="f-open">Open folder</button></div></div>
+		<div class="help small">What the app ran (setup.py, the HFT model, the downloads from MonitorEO, the similarity…)
+			and its errors, with their newest lines. Before you see them they lose what would say who you are: your home
+			folder, user and computer names, e-mail addresses, keys and tokens, and your Earth Engine project. Read them,
+			edit or delete what you prefer not to send, and say what happened.</div>
+		<div class="btns"><button class="btn" id="f-collect">Collect the logs</button></div>
+		<div class="stack hidden" id="f-box">
+			<textarea id="f-logs" rows="16" spellcheck="false" style="width: 100%; font-family: monospace; font-size: 12px"></textarea>
+			<label class="stack" style="gap: 6px"><span class="muted">What happened (what you did and what you expected)</span>
+				<textarea id="f-desc" rows="4" style="width: 100%"></textarea></label>
+			<div class="btns">
+				<button class="btn primary" id="f-send">Send to the team</button>
+				<button class="btn" id="f-copy">Copy</button>
+				<button class="btn" id="f-save">Save as…</button>
+				<span class="small muted" id="f-size"></span>
+			</div>
+			<div class="help small">Send: to the anonymous form, as an error of eHabitat+. Copy: to paste them in an issue of
+				GitHub. Save: to a text file, e.g. to attach it to an e-mail.</div>
+		</div>
 	</div>
 </section>
 </main>

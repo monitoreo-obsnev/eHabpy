@@ -11,7 +11,7 @@ import threading
 import time
 import traceback
 
-from . import paths
+from . import feedback, paths
 
 MAX_LINES = 20000
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
@@ -196,6 +196,9 @@ def start_function(kind, title, fn, *args, **kwargs):
 		except Exception as e:
 			job.say(''.join(traceback.format_exception_only(type(e), e)).strip())
 			job.finish('failed', str(e))
+			if not isinstance(e, (ValueError, RuntimeError, FileNotFoundError, PermissionError)):
+				feedback.record_error(f'Job {job.title} [{job.kind}]:\n' + traceback.format_exc())
+		feedback.record_job(job)  # in segm_optim/app_logs/jobs.log, for "Send the logs" of the page Feedback
 
 	threading.Thread(target=work, daemon=True, name=f'job-{job.id}').start()
 	return job

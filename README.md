@@ -33,6 +33,7 @@ time it opens, so it has each release as soon as it is made.
 
 ### Unreleased
 
+- **Desktop app**: New page Feedback: suggest a change or report an error with the anonymous form of the team or an issue on GitHub, filled with the version of eHabitat+, and, when something fails, collect the logs of the app (without your user name, folders, e-mails, keys or Earth Engine project), read and edit them, and send them to the team, copy them into an issue or save them.
 - **HFT model** (fix): A variable taken out of the set and put back with the same name but other data (e.g. with or without a mask) is imported into GRASS GIS again, instead of the model running with the map of the old file.
 
 ### [1.6.16](https://github.com/monitoreo-obsnev/eHabpy/releases/tag/1.6.16) · 2026-11-27

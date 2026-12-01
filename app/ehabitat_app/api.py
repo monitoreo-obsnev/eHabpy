@@ -11,7 +11,7 @@ import time
 import traceback
 import webbrowser
 
-from . import __version__, areas, ecosim, envsetup, gee, hftcomp, inputs, jobs, landscape, model, paths, presets, results, \
+from . import __version__, areas, ecosim, envsetup, feedback, gee, hftcomp, inputs, jobs, landscape, model, paths, presets, results, \
 	updater
 
 import hft_state
@@ -27,6 +27,7 @@ def exposed(fn):
 		except Exception as e:
 			if not isinstance(e, (ValueError, FileNotFoundError, PermissionError)):
 				traceback.print_exc()
+				feedback.record_error(f'{fn.__name__}:\n' + traceback.format_exc())
 			return {'ok': False, 'error': str(e) or type(e).__name__}
 	return wrapper
 
@@ -37,6 +38,7 @@ FILE_TYPES = {
 	'patches': ('Maps of patches (*.tif;*.tiff;*.gpkg;*.shp;*.geojson;*.json)', 'All files (*.*)'),
 	'yaml': ('YAML recipe (*.yaml;*.yml)', 'All files (*.*)'),
 	'params': ('Parameters of eHabitat+ (*.yaml;*.yml)', 'All files (*.*)'),
+	'txt': ('Text (*.txt;*.log)', 'All files (*.*)'),
 }
 
 
@@ -138,6 +140,32 @@ class Api:
 		if not (paths.wsl() and paths.open_in_windows(url)):  # WSL: the web browser of Windows
 			webbrowser.open(url)
 		return True
+
+	# Feedback -----------------------------------------------------------------------------------------------------
+	@exposed
+	def feedback_links(self, kind='error'):
+		return dict(feedback.links(kind), logs=feedback.LOGS, version=feedback.version())
+
+	@exposed
+	def feedback_logs(self):
+		try:
+			if self._tools is None:
+				self._tools = envsetup.tools()
+			names = {'grass': 'GRASS GIS', 'r': 'R', 'gdal': 'GDAL', 'monitoreo': 'MonitorEO'}
+			extra = {label: self._tools.get(k) or 'not found' for k, label in names.items()}
+		except Exception as e:  # the logs are collected anyway
+			extra = {'Programs': f'could not be checked ({e})'}
+		s = paths.load_settings()
+		hide = [s.get('ee_project'), os.environ.get('EE_PROJECT'), os.environ.get('GOOGLE_CLOUD_PROJECT')]
+		return feedback.collect(extra, hide=[v for v in hide if v])  # and the projects named in the logs
+
+	@exposed
+	def feedback_send(self, text, description=''):
+		return feedback.send(text, description)
+
+	@exposed
+	def feedback_save(self, text, path):
+		return feedback.save(text, path)
 
 	# Dialogs ------------------------------------------------------------------------------------------------------
 	def _dialog_type(self, name):
