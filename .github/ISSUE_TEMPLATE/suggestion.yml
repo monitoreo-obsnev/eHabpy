@@ -1,0 +1,21 @@
+name: Suggest a change / Sugerir un cambio
+description: A new option, variable or tool, or an improvement / Una opción, variable o herramienta nueva, o una mejora
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Prefer not to use your GitHub account? Use the [anonymous form](https://docs.google.com/forms/d/e/1FAIpQLSddJakYhTHL2sVhIQtUX5rC7gYuaAAWYQ4krgFxS3-nzZMg0w/viewform).
+
+        Gracias. ¿Prefieres no usar tu cuenta de GitHub? Usa el [formulario anónimo](https://docs.google.com/forms/d/e/1FAIpQLSddJakYhTHL2sVhIQtUX5rC7gYuaAAWYQ4krgFxS3-nzZMg0w/viewform).
+  - type: input
+    id: version
+    attributes:
+      label: Version / Versión
+      description: If you know it / Si la sabes
+  - type: textarea
+    id: what
+    attributes:
+      label: What you suggest, and why / Qué propones, y por qué
+    validations:
+      required: true

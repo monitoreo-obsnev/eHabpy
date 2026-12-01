@@ -1,0 +1,35 @@
+name: Report an error / Informar de un error
+description: Something of eHabitat+ does not work as it should / Algo de eHabitat+ no funciona como debería
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. You can paste or drag screenshots in the boxes below. Prefer not to use your GitHub account? Use the
+        [anonymous form](https://docs.google.com/forms/d/e/1FAIpQLSddJakYhTHL2sVhIQtUX5rC7gYuaAAWYQ4krgFxS3-nzZMg0w/viewform).
+
+        Gracias. Puedes pegar o arrastrar pantallazos en los cuadros de abajo. ¿Prefieres no usar tu cuenta de GitHub?
+        Usa el [formulario anónimo](https://docs.google.com/forms/d/e/1FAIpQLSddJakYhTHL2sVhIQtUX5rC7gYuaAAWYQ4krgFxS3-nzZMg0w/viewform).
+  - type: input
+    id: version
+    attributes:
+      label: Version / Versión
+      description: The page Feedback of the app shows it / La muestra la página Feedback de la app
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Qué pasó
+      description: The message you saw, and screenshots / El mensaje que viste, y pantallazos
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to repeat it / Cómo repetirlo
+      description: Page of the app, study area, variables and options / Página de la app, área de estudio, variables y opciones
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Registros
+      description: Feedback > Send the logs > Collect the logs, then Copy / Feedback > Send the logs > Collect the logs, y Copy
+      render: text

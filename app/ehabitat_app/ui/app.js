@@ -5798,6 +5798,68 @@ pages.hftcomp = (() => {
 	};
 })();
 
+// 8. Feedback =======================================================================================================
+pages.feedback = (() => {
+	const kind = () => ($('input[name=f-kind]:checked') || {}).value || 'error';
+	async function links() {
+		const l = await api('feedback_links', kind());
+		$('#f-version').textContent = 'eHabitat+ ' + l.version;
+		$('#f-folder').textContent = l.logs;
+		return l;
+	}
+	const openLink = which => links().then(l => api('open_url', l[which])).catch(fail);
+	$('#f-form').addEventListener('click', () => openLink('form'));
+	$('#f-issue').addEventListener('click', () => openLink('issue'));
+	const sizeNote = () => {
+		const n = new TextEncoder().encode($('#f-logs').value).length;
+		$('#f-size').textContent = n ? `${fmt(n / 1024, 1)} KB` : '';
+	};
+	$('#f-logs').addEventListener('input', sizeNote);
+	$('#f-collect').addEventListener('click', async () => {
+		const b = $('#f-collect');
+		b.disabled = true; b.textContent = 'Collecting…';
+		try {
+			$('#f-logs').value = await api('feedback_logs');
+			$('#f-box').classList.toggle('hidden', false);
+			sizeNote();
+		} catch (e) { fail(e); } finally { b.disabled = false; b.textContent = 'Collect the logs again'; }
+	});
+	$('#f-send').addEventListener('click', async () => {
+		const text = $('#f-logs').value.trim();
+		if (!text) return toast('There are no logs to send.', 'err');
+		if (!$('#f-desc').value.trim() && !await confirmBox('Send the logs', 'You did not say what happened: send only the logs?', 'Send'))
+			return;
+		const b = $('#f-send');
+		b.disabled = true; b.textContent = 'Sending…';
+		try {
+			await api('feedback_send', text, $('#f-desc').value);
+			toast('Sent to the team of eHabitat+. Thank you!', 'ok');
+		} catch (e) { fail(e); } finally { b.disabled = false; b.textContent = 'Send to the team'; }
+	});
+	$('#f-copy').addEventListener('click', async () => {
+		const desc = $('#f-desc').value.trim();
+		const text = (desc ? desc + '\n\n' : '') + $('#f-logs').value;
+		try {
+			await navigator.clipboard.writeText(text);
+		} catch (e) {  // a window without access to the clipboard: the logs selected for Ctrl+C / Cmd+C
+			$('#f-logs').focus(); $('#f-logs').select();
+			return toast('Press Ctrl+C (Cmd+C on a Mac) to copy the selected logs.');
+		}
+		toast('Copied: paste them in the issue of GitHub.', 'ok');
+	});
+	$('#f-save').addEventListener('click', async () => {
+		try {
+			const path = await pickSave('txt', 'ehabitat_logs.txt');
+			if (!path) return;
+			await api('feedback_save', $('#f-logs').value, path);
+			toast('Saved: ' + path, 'ok');
+		} catch (e) { fail(e); }
+	});
+	$('#f-open').addEventListener('click', () => links().then(l => api('open_folder', l.logs)).catch(e =>
+		fail(/not found/.test(e.message) ? new Error('No logs yet: the app writes them when it runs something.') : e)));
+	return {onShow() { links().catch(fail); }};
+})();
+
 (async function boot() {
 	try {
 		const info = await api('info');
