@@ -212,8 +212,9 @@ def setup_digest(cfg=None, state=None):
 
 
 def setup_changes(cfg=None, state=None):
-	"""Why setup.py has to be run again: INVARS_FOLDER changed, or input files changed since setup.py
-	imported them (only the first when setup.py left no record)."""
+	"""Why setup.py has to be run again: INVARS_FOLDER changed, input files changed since setup.py imported them,
+	or setup.py left no record of them although config.py has variables (run_state.json lost or older): the maps
+	in GRASS may then be those of other files with the same names."""
 	cfg = read_config() if cfg is None else cfg
 	folder = invars_folder(cfg)
 	# the variables of config.py (ENV_VARS, filled by setup.py) must be those of INVARS_FOLDER
@@ -223,7 +224,7 @@ def setup_changes(cfg=None, state=None):
 		        f"not of {where(folder)}"]
 	rec = get_setup(cfg.get('STUDY_AREA'), state)
 	if not rec:
-		return []
+		return ['no record of the files setup.py imported into GRASS'] if cfg.get('ENV_VARS') else []
 	if rec.get('invars_folder', '') != folder:
 		return [f"INVARS_FOLDER changed ({where(rec.get('invars_folder', ''))} -> {where(folder)})"]
 	if not os.path.isdir(os.path.join(INVARS, folder)):
