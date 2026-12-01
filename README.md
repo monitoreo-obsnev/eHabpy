@@ -31,6 +31,10 @@ it reaches (the **Desktop app**, its **Installers**, the **HFT model**: `setup.p
 **Documentation**), and **(fix)** marks an error that was fixed. The desktop app updates itself from `master` every
 time it opens, so it has each release as soon as it is made.
 
+### Unreleased
+
+- **HFT model** (fix): A variable taken out of the set and put back with the same name but other data (e.g. with or without a mask) is imported into GRASS GIS again, instead of the model running with the map of the old file.
+
 ### [1.6.16](https://github.com/monitoreo-obsnev/eHabpy/releases/tag/1.6.16) · 2026-11-27
 
 - **Desktop app**: New page Landscape metrics: the 133 metrics of patches, classes and landscape of the R package landscapemetrics (FRAGSTATS) for maps of patches of your own, rasters of classes or polygons, with an optional boundary; add the same habitat mapped at several dates to follow its fragmentation, with the change of every metric between the first and last date, charts of every metric over the dates, a map of the patches and a guide that explains each metric.

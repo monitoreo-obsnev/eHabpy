@@ -28,9 +28,11 @@ It
 The map name of each variable is its file name, preceded by INVARS_FOLDER
 for the files of a subfolder (sin_twi/ndvi.tif -> sin_twi_ndvi), so the
 variables of several folders can be in the project at the same time.
-Running it again only imports the maps that are not in the project yet and
+Running it again only imports the maps that are not in the project yet,
 those whose file changed since setup.py imported it (recorded in
-run_state.json); --overwrite imports all of them again.
+run_state.json) and those without a record of their file (e.g. a file taken
+out of the folder and put back with the same name); --overwrite imports all
+of them again.
 Run 'python3 setup.py --help' for the other options.
 """
 
@@ -277,17 +279,22 @@ def main():
 			print(f'Using existing GRASS project {project}')
 
 		# 3. Import the variables and the study area. A map already in the project is imported again
-		#    when its file changed since setup.py imported it (size and time recorded in run_state.json)
+		#    when its file changed since setup.py imported it (size and time recorded in run_state.json),
+		#    and when there is no record of the file it was imported from: the file may have been taken out
+		#    of the folder and put back with other data (e.g. with or without a mask), or run_state.json lost
 		imported = hft_state.get_setup(study_area) or {}
 		old_sigs = imported.get('variables', {})
 		for name in order:
 			v = variables[name]
-			sig = hft_state.file_sig(v['path'])
+			sig = v['sig'] = hft_state.file_sig(v['path'])  # recorded as read before the import (step 6)
 			if gs.find_file(name, element='raster', mapset='PERMANENT')['name'] and not args.overwrite:
-				if old_sigs.get(v['file'], sig) == sig:
+				if old_sigs.get(v['file']) == sig:
 					print(f'  {name}: already in the project')
 					continue
-				print(f"  {name}: {v['file']} changed since it was imported, importing it again")
+				if v['file'] in old_sigs:
+					print(f"  {name}: {v['file']} changed since it was imported, importing it again")
+				else:
+					print(f"  {name}: no record of the file it was imported from, importing {v['file']} again")
 			else:
 				print(f"  {name}: importing {v['file']}")
 			gs.run_command('r.import', input=v['path'], output=name, band=1, overwrite=True, quiet=True)
@@ -295,10 +302,12 @@ def main():
 		if sa_file:
 			sa_sigs = hft_state.vector_sigs(sa_file)
 			if gs.find_file(study_area, element='vector', mapset='PERMANENT')['name'] and not args.overwrite:
-				if imported.get('study_area') in (None, sa_sigs):
+				if imported.get('study_area') == sa_sigs:
 					print(f'  {study_area}: already in the project')
 				else:
-					print(f'  {study_area}: {os.path.basename(sa_file)} changed since it was imported, importing it again')
+					print(f'  {study_area}: ' + (f'{os.path.basename(sa_file)} changed since it was imported'
+					      if imported.get('study_area') else 'no record of the file it was imported from') +
+					      ', importing it again')
 					gs.run_command('v.import', input=sa_file, layer=layer, output=study_area, overwrite=True, quiet=True)
 			else:
 				print(f'  {study_area}: importing {os.path.basename(sa_file)}')
@@ -357,8 +366,8 @@ def main():
 		'study_area_file': os.path.abspath(sa_file) if sa_file else None,
 		'layer': layer,
 		'col_id': args.col_id,
-		'variables': dict(others, **{variables[n]['file']: hft_state.file_sig(variables[n]['path']) for n in order}),
-		'study_area': hft_state.vector_sigs(sa_file) if sa_file else None,
+		'variables': dict(others, **{variables[n]['file']: variables[n]['sig'] for n in order}),
+		'study_area': sa_sigs if sa_file else None,
 	})
 
 	print('\nSetup done. Check the other options in config.py and run: python3 run_hft.py')
